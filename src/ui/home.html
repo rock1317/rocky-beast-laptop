@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Rocky</title><link rel="stylesheet" href="ui.css"></head><body>
+<main class="home">
+ <div class="notch"><span class="dot" id="dot"></span><span>Rocky</span></div>
+ <nav class="tabs"><button class="tab active" data-tab="home">Home</button><button class="tab" data-tab="settings">Settings</button></nav>
+ <section id="panel-home" class="panel active">
+  <h1>Ask Rocky</h1>
+  <form class="ask big" id="askForm"><input id="ask" placeholder="Ask Rocky…" aria-label="Ask Rocky" autocomplete="off"><button class="iconbtn send" type="submit" aria-label="Send">↑</button></form>
+  <div class="actions"><button class="pill" data-act="resume">Resume</button><button class="pill" data-act="stop">Pause</button><button class="pill" data-act="quit">Quit</button></div>
+ </section>
+ <section id="panel-settings" class="panel">
+  <h1 class="small">Settings</h1>
+  <div class="setcard">
+   <div class="setrow"><div class="setlabel"><div class="setname">Cloud brain</div><div class="setdesc" id="cloudStatus">Checking…</div></div><button class="pill" id="cloudToggle" disabled>Turn on</button></div>
+   <div class="keyrow"><input id="cloudKey" type="password" placeholder="Gemini key" aria-label="Gemini API key" autocomplete="off"><button class="pill primary" id="cloudSave">Save</button><button class="pill" id="cloudTest">Test</button></div>
+  </div>
+  <div class="setcard">
+   <div class="setrow"><div class="setlabel"><div class="setname">Open at login</div><div class="setdesc" id="loginStatus">Off</div></div><input class="switch" id="loginToggle" type="checkbox" aria-label="Open Rocky at login"></div>
+   <div class="setrow"><div class="setlabel"><div class="setname">Shortcut</div><div class="setdesc" id="shortcutStatus">Ctrl+Space</div></div><kbd>Ctrl</kbd><kbd>Space</kbd></div>
+   <div class="setrow"><div class="setlabel"><div class="setname">Updates</div><div class="setdesc" id="updaterStatus">One click update.</div></div><span id="versionLabel"></span></div>
+   <div class="keyrow"><input id="updateUrl" type="url" placeholder="Update feed URL" aria-label="Update feed URL"><button class="pill primary" id="updateSave">Save</button><button class="pill" id="updateCheck">Check</button><button class="pill" id="updateDownload" hidden>Update</button></div>
+  </div>
+ </section>
+ <span hidden>never shows the key back</span><button id="micHome" hidden>Voice</button><span id="status" hidden></span><span id="brain" hidden></span><span id="ram" hidden></span><span id="state" hidden></span><i id="ramBar" hidden></i>
+</main><script src="ui.js"></script><script>document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('panel-'+b.dataset.tab).classList.add('active')})</script></body></html>
