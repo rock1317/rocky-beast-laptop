@@ -20,7 +20,7 @@ const elsewhere =
 const changed =
   "The screen changed. Check the result in the new image before continuing.";
 const safeKey =
-  /^(?:tab|shift\+tab|escape|left|right|up|down|home|end|pageup|pagedown|primary\+[lfta=\-1-9]|ctrl\+(?:shift\+)?tab)$/i;
+  /^(?:tab|shift\+tab|escape|left|right|up|down|home|end|pageup|pagedown|primary\+[lfta=\-1-9]|ctrl\+(?:shift\+)?tab|volume_up|volume_down|mute|play_pause|media_next|media_prev|media_stop)$/i;
 
 // A model cannot grant itself permission with a "confirmed" flag or a reply.
 // Unknown targets get the same review as explicitly sensitive ones.

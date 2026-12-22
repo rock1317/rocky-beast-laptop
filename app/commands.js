@@ -59,7 +59,7 @@ const shortcutHint =
 
 // Every desktop driver accepts these chords.
 const chordPattern =
-  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown|f(?:[1-9]|1[0-2]))";
+  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown|f(?:[1-9]|1[0-2])|volume_up|volume_down|mute|play_pause|media_next|media_prev|media_stop)";
 const chordOnly = new RegExp("^" + chordPattern + "$", "i");
 // Models and people spell the same keys many ways. Map every alias onto a
 // canonical chord the drivers and chordPattern already accept.
@@ -116,6 +116,17 @@ const aliasKeys = {
   leftbracket: "[",
   bracketright: "]",
   rightbracket: "]",
+  volumeup: "volume_up",
+  "volume up": "volume_up",
+  volumedown: "volume_down",
+  "volume down": "volume_down",
+  media_volume_up: "volume_up",
+  media_volume_down: "volume_down",
+  playpause: "play_pause",
+  "play pause": "play_pause",
+  medianext: "media_next",
+  mediaprev: "media_prev",
+  mediastop: "media_stop",
 };
 // Empty components stay in the result so chordOnly and the drivers reject
 // "+delete", "ctrl++a" and "ctrl+enter+" instead of dropping them. A literal
