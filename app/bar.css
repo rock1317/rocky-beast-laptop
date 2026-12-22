@@ -1,6 +1,10 @@
 /* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
 #bar {
   --command-height: 42px;
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    inset 0 1px 0 var(--color-daylight),
+    0 10px 28px var(--color-shadow);
   border-radius: var(--radius-sheet);
   margin: 0 auto;
   overflow: hidden;
@@ -16,13 +20,19 @@
 }
 #command img {
   -webkit-app-region: drag;
-  border-radius: var(--radius-small);
+  background: var(--color-fill);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  filter: sepia(0.55) saturate(0.75) hue-rotate(-12deg);
+  padding: 3px;
   flex: none;
   height: 28px;
   width: 28px;
 }
 #prompt {
   background: none;
+  font-weight: 560;
+  letter-spacing: 0.01em;
   border: 0;
   flex: 1;
   min-width: 0;
@@ -36,7 +46,8 @@
 }
 #words {
   flex: 1;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: 0.005em;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -136,7 +147,7 @@
   margin-top: 4px;
 }
 .reply a {
-  color: var(--color-ice);
+  color: var(--color-accent);
   cursor: pointer;
 }
 .cmds > div {
