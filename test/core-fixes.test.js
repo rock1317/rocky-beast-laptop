@@ -190,6 +190,18 @@ test("audit: scroll 0, ambiguous label, verify focus/open, busy read-only",async
   c4.busy=true;
   assert.equal((await c4.run({action:"status"})).ok,true);
   assert.equal((await c4.run({action:"pending_asks"})).ok,true);
-  assert.equal((await c4.run({action:"volume_up"})).code,"busy");
+  assert.equal((await c4.run({action:"volume_up"})).fast_lane,true); // fast lane bypasses busy
   c4.busy=false;
+});
+
+test("queue: multiple instructions run in order, none rejected busy",async()=>{
+  const order=[]; const d=fake(); d.openApp=async t=>{order.push(t);
+    await new Promise(r=>setTimeout(r,30)); return {opened:t};};
+  const c=new RockyCore({driver:d});
+  const p1=c.run({action:"open_app",text:"Brave"});
+  const p2=c.run({action:"open_app",text:"Notepad"});
+  const p3=c.run({action:"set_volume",percent:50});
+  const [r1,r2,r3]=await Promise.all([p1,p2,p3]);
+  assert.equal(r1.ok,true); assert.equal(r2.queued,true); assert.equal(r3.fast_lane,true);
+  assert.deepEqual(order,["Brave","Notepad"]);
 });

@@ -86,6 +86,7 @@ class RockyCore{
     this.elementCacheTtlMs=elementCacheTtlMs; this.elCache=null; // last elements walk (observe)
     this.resumeCooldownMs=resumeCooldownMs; this.approvalTimeoutMs=approvalTimeoutMs;
     this.frame=null; this.lastScreenHash=null; this.paused=false; this.busy=false; this.lastOwnInput=0; this.seq=0; this.events=[];
+    this.queue=[]; // multiple instructions: queued in order, never rejected for busy
     this.pausedReason=null; this.pausedAt=null; this.asks=[]; this.askSeq=0;
     this.prefetchStats={count:0,last_ms:null,last_at:null}; this._prefetchTimer=null;
   }
@@ -120,7 +121,8 @@ sse_listeners:this.listenerCount(),
     return {ok:true,service:"rocky",model:"eyes+hands, brain connects outside",busy:this.busy,paused:this.paused,
       paused_reason:this.pausedReason,paused_at:this.pausedAt?new Date(this.pausedAt).toISOString():null,
       resume_available_at:this.paused&&this.pausedAt?new Date(this.pausedAt+this.resumeCooldownMs).toISOString():null,
-      pending_asks:this.asks.length,labelled_frame_id:this.labelled?.frame_id||null,
+      pending_asks:this.asks.length,queued_actions:this.queue.map(q=>q.cmd.action),
+      labelled_frame_id:this.labelled?.frame_id||null,
       workflows:this.workflows.workflows.size,update:this.updater.status(),
       hands:this.d._rustHands?this.d._rustHands():{active:false,engine:"koffi"},
       cloud:this.cloud?this.cloud.status():{enabled:false,has_key:false,model:null},
@@ -359,14 +361,33 @@ sse_listeners:this.listenerCount(),
       catch(e){ this.log(cmd.action,false); return {ok:false,error:"Cloud brain error",code:"cloud_error"}; } }
     const readOnly=["status","pending_asks","ack_ask","workflow_list","workflow_get",
       "update_status","update_check"].includes(cmd.action); // no laptop change
-    if(this.busy&&cmd.action!=="stop"&&!readOnly) return {ok:false,error:"Rocky busy, one action at a time",code:"busy"};
+    // Fast lane: independent system controls never wait for screen actions.
+    const fastLane=["volume_up","volume_down","mute","play_pause","media_next",
+      "media_prev","media_stop","set_volume","brightness_up","brightness_down",
+      "set_brightness","get_brightness"].includes(cmd.action);
     if(this.busy&&cmd.action==="stop"){ this.pause(cmd.source==="ui"?"user_stop":"stop"); this.log("stop",true);
       return {ok:true,action:"stop",paused:true,note:"in-flight action finishes, then paused"}; }
-    if(readOnly&&this.busy){ try{ return await this.exec(cmd); }catch(e){ return {ok:false,error:String(e.message||e)}; } }
+    if((readOnly||fastLane)&&this.busy){ try{ const r=await this.exec(cmd);
+        this.log(cmd.action,r.ok!==false); return {...r,fast_lane:fastLane||undefined}; }
+      catch(e){ return {ok:false,error:String(e.message||e)}; } }
+    if(this.busy){ // queue, do not reject: second instruction is never missed
+      if(this.queue.length>=20) return {ok:false,error:"Rocky queue full (20)",code:"queue_full"};
+      return new Promise(resolve=>{ this.queue.push({cmd,resolve});
+        this.emit({type:"queued",action:cmd.action,position:this.queue.length,
+          at:new Date().toISOString()}); }); }
     this.busy=true;
     try{ const r=await this.exec(cmd); this.log(cmd.action,r.ok!==false); return r; }
     catch(e){ this.log(cmd.action,false); return {ok:false,error:String(e.message||e)}; }
-    finally{ this.busy=false; }
+    finally{ this.busy=false; this.drainQueue(); } }
+  async drainQueue(){ if(this.busy||!this.queue.length)return;
+    const next=this.queue.shift(); this.busy=true;
+    try{ const r=await this.exec(next.cmd); this.log(next.cmd.action,r.ok!==false);
+      this.emit({type:"queue_done",action:next.cmd.action,ok:r.ok!==false,
+        remaining:this.queue.length,at:new Date().toISOString()});
+      next.resolve({...r,queued:true}); }
+    catch(e){ this.log(next.cmd.action,false);
+      next.resolve({ok:false,error:String(e.message||e),queued:true}); }
+    finally{ this.busy=false; this.drainQueue(); }
   }
   async exec(cmd){
     const d=this.d, startedAt=Date.now();
@@ -408,7 +429,12 @@ sse_listeners:this.listenerCount(),
       return {ok:false,error:"Paused: Harshith is using the laptop. Observe, then resume.",code:"takeover_paused",paused:true,paused_reason:this.pausedReason};
     // Before-snapshot: no screenshot; elements from fresh observe cache when
     // possible (risky-coordinate + in-page popup checks keep working), else walk.
-    const before=await this.snapshot({screen:false,setFrame:false,frameSource:"before",
+    const fastLane=["volume_up","volume_down","mute","play_pause","media_next",
+      "media_prev","media_stop","set_volume","brightness_up","brightness_down",
+      "set_brightness","get_brightness"].includes(cmd.action);
+    // Fast lane skips window/element walk: no cursor, no popup risk.
+    const before=fastLane?{windows:[],foreground:null,popup:null,elements:[]}
+      :await this.snapshot({screen:false,setFrame:false,frameSource:"before",
       elements:cmd[FAST]&&["drag","draw_path","draw_lines"].includes(cmd.action)?false:INPUT.has(cmd.action)?"cache":cmd.action.startsWith("close")?"cache-only":false});
     if(isSensitive(before.foreground)&&INPUT.has(cmd.action))
       return {ok:false,error:"Sensitive window blocked (password/banking). Approval cannot override.",code:"sensitive_blocked"};
