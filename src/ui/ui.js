@@ -59,13 +59,13 @@ $("askForm")?.addEventListener("submit", async e => {
   setTimeout(() => $("ask").placeholder = "Ask Rocky…", 4000);
 });
 // Voice: tap mic, speak, text goes into Ask and sends. Rocky replies by voice.
-const speak = t => { try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="en-IN"; u.rate=.95; u.pitch=.85; const v=speechSynthesis.getVoices().find(x=>/male|david|ravi/i.test(x.name)); if(v)u.voice=v; speechSynthesis.speak(u);}catch{} };
+const speak = t => { try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="en-IN"; u.rate=1.02; u.pitch=1; const v=speechSynthesis.getVoices().find(x=>/en[-_]IN/i.test(x.lang)&&/male|david|ravi/i.test(x.name))||speechSynthesis.getVoices().find(x=>/en[-_]IN/i.test(x.lang)); if(v)u.voice=v; speechSynthesis.speak(u);}catch{} };
 const micNote = async b => {
   b.title="Listening…"; if($("ask"))$("ask").placeholder="Listening… speak now";
   try{ const r=await api.voiceListen(); const t=(r&&r.text||"").trim();
     if(!t) throw new Error("no speech");
-    $("ask").value=t; speak("Okay"); $("askForm").requestSubmit();
-  }catch{ if($("ask"))$("ask").placeholder="Did not hear — tap mic again"; speak("Did not hear"); }
+    $("ask").value=t; speak("Okay macha"); $("askForm").requestSubmit();
+  }catch{ if($("ask"))$("ask").placeholder="Did not hear — tap mic again"; speak("Macha, did not hear. Say again"); }
   b.title="Voice";
 };
 $("mic")?.addEventListener("click", e => micNote(e.currentTarget));
