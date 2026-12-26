@@ -170,6 +170,9 @@ function wrapDriverWithRust(base, rust, { VK = {} } = {}) {
       return { strokes, points };
     }, base.dragMany),
     scroll: input(dy => rust.request("scroll", { dy: Math.round(dy) }), base.scroll),
+    volumeSet: input(percent => rust.request("volume_set", { percent: Math.round(percent) }),
+      async percent => { for (let i=0;i<50;i++) await base.key("volume_down");
+        for (let i=0;i<Math.round(percent/2);i++) await base.key("volume_up"); }),
     type: input(text => rust.request("type",
       { text_b64: Buffer.from(String(text), "utf8").toString("base64") }), base.type),
     key: input(name => rust.request("key", keyCodes(name)), base.key),

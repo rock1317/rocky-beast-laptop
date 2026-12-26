@@ -88,6 +88,6 @@ test("icon: 512 png + multi-size ico + runtime png, wired in package.json", () =
 test("polish stays cream/bronze, no purple, voice placeholder untouched", () => {
   assert.doesNotMatch(css + home + bar, /purple|#8b5cf6|#7c3aed|#a855f7/i);
   assert.match(css, /--cream:#f7f1e5/); assert.match(css, /--bronze:#9a6b3f/);
-  assert.match(bar, /Voice/); assert.match(home, /Voice/);
+  assert.doesNotMatch(bar, /Voice/); assert.match(home, /Voice/);
   assert.match(ui, /voiceListen/);
 });

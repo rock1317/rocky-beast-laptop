@@ -493,7 +493,8 @@ sse_listeners:this.listenerCount(),
     if(MEDIA[cmd.action]){ const n=Math.min(50,Math.max(1,cmd.count||1));
       for(let i=0;i<n;i++){await d.key(MEDIA[cmd.action]);mark();} result={count:n}; }
     else if(cmd.action==="set_volume"){ const p=Math.min(100,Math.max(0,Math.round(cmd.percent??0)));
-      for(let i=0;i<50;i++)await d.key("volume_down"); for(let i=0;i<Math.round(p/2);i++)await d.key("volume_up");
+      try{if(!d.volumeSet)throw 0;await d.volumeSet(p);}
+      catch{for(let i=0;i<50;i++)await d.key("volume_down"); for(let i=0;i<Math.round(p/2);i++)await d.key("volume_up");}
       mark(); result={volume_percent:p,note:"2% steps"}; }
     else if(cmd.action==="get_brightness") result={brightness_percent:await d.getBrightness()};
     else if(["brightness_up","brightness_down","set_brightness"].includes(cmd.action)){

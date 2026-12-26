@@ -262,6 +262,11 @@ mod win {
         result.and(up)
     }
     pub fn scroll(dy: i32) -> Result<(), String> { mouse(0x0800, 0, 0, (-dy) as u32) }
+    pub fn volume_set(percent: i32) -> Result<(), String> {
+        for _ in 0..50 { key_event(0xAE, true, false, false)?; key_event(0xAE, false, false, false)?; }
+        for _ in 0..(percent.clamp(0, 100) / 2) { key_event(0xAF, true, false, false)?; key_event(0xAF, false, false, false)?; }
+        Ok(())
+    }
     pub fn type_text(text: &str) -> Result<(), String> {
         for ch in text.chars() {
             match ch {
@@ -468,6 +473,9 @@ fn handle(line: &str, cmd: &str, id: i64, out: &mut impl Write) -> Option<String
                 .map(|c| (c[0] as i32, c[1] as i32)).collect();
             match win::drag(&pts) { Ok(()) => ok(id, ""), Err(e) => err(id, &e) }
         }
+        "volume_set" => match win::volume_set(num("percent")) {
+            Ok(()) => ok(id, ""), Err(e) => err(id, &e),
+        },
         "scroll" => match win::scroll(num("dy")) {
             Ok(()) => ok(id, ""), Err(e) => err(id, &e),
         },
