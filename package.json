@@ -113,5 +113,5 @@
     "build:rust": "bash scripts/build-rust-hands.sh",
     "bench:rust": "node scripts/bench-rust-hands.js"
   },
-  "version": "2.0.2"
+  "version": "2.0.6"
 }

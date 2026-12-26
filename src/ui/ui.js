@@ -53,7 +53,7 @@ $("askForm")?.addEventListener("submit", async e => {
     if (!r || r.ok === false) throw new Error((r && r.error) || "backend not ready");
     $("ask").value = "";
     // Honest: queued until the brain picks it up and acks, never "sent".
-    $("ask").placeholder = r.brain_live ? "Queued for Rock — picking up…"
+    $("ask").placeholder = r.done ? "Done macha" : r.brain_live ? "Queued for Rock — picking up…"
       : r.brain_paired ? "Queued for Rock — waiting for brain" : "Queued — brain not paired yet";
   } catch { $("ask").placeholder = "Not queued — backend offline, try again"; }
   setTimeout(() => $("ask").placeholder = "Ask Rocky…", 4000);

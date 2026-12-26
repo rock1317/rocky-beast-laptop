@@ -185,16 +185,28 @@ app.whenReady().then(async()=>{ if(!gotLock)return;
       brain_connected:!!srv&&srv.brainLive(),backend_error:backendError}
     :{ok:false,busy:false,paused:false,ram_percent:0,brain_paired:false,brain_live:false,
       brain_connected:false,pending_asks:0,backend_error:backendError||"starting"});
-  // Ask: queued in core until brain polls/SSE + acks. Honest state, no fake sent.
-  ipcMain.handle("rocky:ask",(_e,text)=>core
-    ?{...core.submitAsk(text),brain_paired:!!srv&&srv.paired(),brain_live:!!srv&&srv.brainLive()}
-    :{ok:false,error:backendError||"backend starting",code:"backend_offline"});
+  // Ask: simple commands run locally at once; the rest queue for the brain.
+  ipcMain.handle("rocky:ask",async(_e,text)=>{
+    if(!core)return{ok:false,error:backendError||"backend starting",code:"backend_offline"};
+    const t=String(text||"").toLowerCase();
+    const num=t.match(/(\d{1,3})/);
+    let cmd=null;
+    if(/volume/.test(t)&&num)cmd={action:"set_volume",percent:+num[1]};
+    else if(/volume up|increase.*volume|louder/.test(t))cmd={action:"volume_up"};
+    else if(/volume down|decrease.*volume|quieter/.test(t))cmd={action:"volume_down"};
+    else if(/\bmute\b/.test(t))cmd={action:"mute"};
+    else if(/play|pause/.test(t))cmd={action:"play_pause"};
+    else if(/brightness/.test(t)&&num)cmd={action:"set_brightness",percent:+num[1]};
+    if(cmd){const r=await core.run({...cmd,source:"ui"});
+      return{ok:r?.ok!==false,local:true,done:true,pending_asks:0};}
+    return{...core.submitAsk(text),brain_paired:!!srv&&srv.paired(),brain_live:!!srv&&srv.brainLive()};
+  });
   ipcMain.handle("rocky:command",(_e,action)=>{ if(action==="quit"){app.quit();return{ok:true};}
     if(!["resume","stop","volume_up","mute"].includes(action))return{ok:false,error:"not a UI action"};
     return core?core.run({action,source:"ui"}):{ok:false,error:backendError||"backend starting"}; });
   ipcMain.handle("rocky:home",()=>{openHome();return{ok:true};});
   ipcMain.handle("rocky:voice-listen",()=>new Promise(resolve=>{
-    const ps="$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Speech;$r=New-Object System.Speech.Recognition.SpeechRecognitionEngine([System.Globalization.CultureInfo]'en-IN');$r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar));$r.SetInputToDefaultAudioDevice();$x=$r.Recognize([TimeSpan]::FromSeconds(8));if($x){$x.Text}";
+    const ps="$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Speech;$r=$null;foreach($c in @('en-IN','en-US')){try{$r=New-Object System.Speech.Recognition.SpeechRecognitionEngine([System.Globalization.CultureInfo]$c);break}catch{}};if(-not $r){$r=New-Object System.Speech.Recognition.SpeechRecognitionEngine};$r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar));$r.SetInputToDefaultAudioDevice();$x=$r.Recognize([TimeSpan]::FromSeconds(8));if($x){$x.Text}";
     execFile("powershell.exe",["-NoProfile","-ExecutionPolicy","Bypass","-Command",ps],{timeout:12000,windowsHide:true},(e,out)=>resolve(e?{ok:false,error:String(e.message).slice(0,120)}:{ok:true,text:String(out||"").trim()}));
   }));
   ipcMain.handle("rocky:settings",()=>({version:app.getVersion(),
