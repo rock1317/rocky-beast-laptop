@@ -1,7 +1,8 @@
-# Rocky
+# Rocky Personal Assistant
 
-Rocky is Harshith's personal employee on the laptop — eyes + hands for the
-computer. Brain (Rock or any AI model) connects outside. Windows x64.
+Rocky Personal Assistant is Harshith's personal employee on the laptop —
+eyes + hands for the computer. Brain (Rock or any AI model) connects
+outside. Windows x64.
 
 ## Install Rocky (easy way)
 
