@@ -91,7 +91,7 @@
     ]
   },
   "dependencies": {
-    "koffi": "3.5.0"
+    "koffi": "3.6.0"
   },
   "description": "Rocky \u2014 Jarvis eyes and hands for your laptop. Pair with Rock or any AI model.",
   "devDependencies": {
